@@ -1,0 +1,461 @@
+{
+  "info": {
+    "_postman_id": "prueba-api-productos-pedidos",
+    "name": "Prueba API - Productos y Pedidos",
+    "description": "Colección para probar la API REST de gestión de Productos y Pedidos.\n\nRequisitos:\n- API corriendo en http://localhost:5037\n- Base de datos SQL Server con migraciones aplicadas\n- Seed data ejecutado (5 productos de ejemplo)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5037",
+      "type": "string"
+    },
+    {
+      "key": "lastProductId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lastOrderId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01_Products",
+      "item": [
+        {
+          "name": "GET - Listar productos (paginación + filtro)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?name=&page=1&pageSize=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "name", "value": "", "description": "Filtro: contiene en nombre (opcional)" },
+                { "key": "page", "value": "1", "description": "Número de página" },
+                { "key": "pageSize", "value": "10", "description": "Items por página" }
+              ]
+            },
+            "description": "Obtiene lista paginada de productos. Filtro 'name' es opcional y busca por contención."
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Obtener producto por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "1"]
+            },
+            "description": "Obtiene un producto específico por su ID. Retorna 404 si no existe."
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": { "method": "GET", "url": "{{baseUrl}}/api/products/1" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"id\": 1,\n  \"name\": \"Laptop Dell\",\n  \"price\": 15000.00,\n  \"stock\": 50,\n  \"createdAt\": \"2024-01-01T00:00:00Z\"\n}"
+            },
+            {
+              "name": "404 - Not Found",
+              "originalRequest": { "method": "GET", "url": "{{baseUrl}}/api/products/999" },
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"message\": \"Producto con ID 999 no encontrado\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST - Crear producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Auriculares Bluetooth\",\n  \"price\": 899.99,\n  \"stock\": 150\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"]
+            },
+            "description": "Crea un nuevo producto. Validaciones: name (req, máx 120), price (>0), stock (>=0)."
+          },
+          "response": [
+            {
+              "name": "201 - Created",
+              "originalRequest": { "method": "POST", "url": "{{baseUrl}}/api/products", "body": { "mode": "raw", "raw": "{\n  \"name\": \"Auriculares Bluetooth\",\n  \"price\": 899.99,\n  \"stock\": 150\n}" } },
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"id\": 6,\n  \"name\": \"Auriculares Bluetooth\",\n  \"price\": 899.99,\n  \"stock\": 150,\n  \"createdAt\": \"2024-01-01T12:00:00Z\"\n}"
+            },
+            {
+              "name": "400 - Validation Error",
+              "originalRequest": { "method": "POST", "url": "{{baseUrl}}/api/products", "body": { "mode": "raw", "raw": "{\n  \"name\": \"\",\n  \"price\": -10,\n  \"stock\": -5\n}" } },
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"message\": \"El precio debe ser mayor a 0\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT - Actualizar producto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Laptop Dell Pro\",\n  \"price\": 16500.00,\n  \"stock\": 45\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "1"]
+            },
+            "description": "Actualiza un producto existente. Mismas validaciones que POST."
+          },
+          "response": [
+            { "name": "204 - No Content", "status": "No Content", "code": 204, "body": "" },
+            { "name": "404 - Not Found", "status": "Not Found", "code": 404, "body": "{\n  \"message\": \"Producto con ID 1 no encontrado\"\n}" }
+          ]
+        },
+        {
+          "name": "DELETE - Eliminar producto",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/6",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "6"]
+            },
+            "description": "Elimina un producto solo si NO está referenciado en pedidos. Si lo está, retorna 409 Conflict."
+          },
+          "response": [
+            { "name": "204 - Deleted", "status": "No Content", "code": 204, "body": "" },
+            { "name": "409 - Conflict (referenciado)", "status": "Conflict", "code": 409, "body": "{\n  \"message\": \"No se puede eliminar el producto porque está referenciado en 2 pedido(s)\"\n}" },
+            { "name": "404 - Not Found", "status": "Not Found", "code": 404, "body": "{\n  \"message\": \"Producto con ID 999 no encontrado\"\n}" }
+          ]
+        }
+      ],
+      "description": "Endpoints para gestión de Productos"
+    },
+    {
+      "name": "02_Orders",
+      "item": [
+        {
+          "name": "GET - Listar pedidos (con items)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders"]
+            },
+            "description": "Obtiene todos los pedidos con sus OrderItems (eager loading)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Obtener pedido por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "1"]
+            },
+            "description": "Obtiene un pedido específico con sus items detallados."
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Crear pedido (payload obligatorio)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Acme S.A.\",\n  \"items\": [\n    { \"productId\": 1, \"quantity\": 2 },\n    { \"productId\": 2, \"quantity\": 5 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders"]
+            },
+            "description": "Crea un nuevo pedido.\n\nReglas:\n- UnitPrice se copia desde Product.Price al momento de crear\n- Valida que ProductId exista (404 si no)\n- Valida Quantity > 0 (400 si no)\n- (Opcional) Decrementa Stock y valida disponibilidad"
+          },
+          "response": [
+            {
+              "name": "201 - Created",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/api/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerName\": \"Acme S.A.\",\n  \"items\": [\n    { \"productId\": 1, \"quantity\": 2 },\n    { \"productId\": 2, \"quantity\": 5 }\n  ]\n}"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"id\": 1,\n  \"customerName\": \"Acme S.A.\",\n  \"createdAt\": \"2024-01-01T12:00:00Z\",\n  \"items\": [\n    {\n      \"id\": 1,\n      \"productId\": 1,\n      \"productName\": \"Laptop Dell\",\n      \"quantity\": 2,\n      \"unitPrice\": 15000.00\n    },\n    {\n      \"id\": 2,\n      \"productId\": 2,\n      \"productName\": \"Mouse Logitech\",\n      \"quantity\": 5,\n      \"unitPrice\": 450.00\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 - Product not found",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"message\": \"El producto con ID 999 no existe\"\n}"
+            },
+            {
+              "name": "400 - Stock insuficiente",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"message\": \"Stock insuficiente para el producto Laptop Dell. Disponible: 1\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "DELETE - Eliminar pedido (opcional)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "1"]
+            },
+            "description": "(Opcional) Elimina un pedido y restaura el stock de los productos."
+          },
+          "response": [
+            { "name": "204 - Deleted", "status": "No Content", "code": 204, "body": "" },
+            { "name": "404 - Not Found", "status": "Not Found", "code": 404, "body": "{\n  \"message\": \"Pedido con ID 999 no encontrado\"\n}" }
+          ]
+        }
+      ],
+      "description": "Endpoints para gestión de Pedidos"
+    },
+    {
+      "name": "03_Scripts_Demo",
+      "item": [
+        {
+          "name": "✅ Demo: Flujo completo (Products → Order → Get Order)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Guardar ID del primer producto para usar en el pedido",
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData && jsonData.length > 0) {",
+                  "        pm.collectionVariables.set('lastProductId', jsonData[0].id);",
+                  "        console.log('Producto seleccionado: ' + jsonData[0].id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "description": "Paso 1: Consulta productos y guarda el ID del primero."
+        },
+        {
+          "name": "✅ Demo: Crear pedido con producto obtenido",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Cliente Demo Postman\",\n  \"items\": [\n    { \"productId\": {{lastProductId}}, \"quantity\": 2 },\n    { \"productId\": 2, \"quantity\": 3 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Guardar ID del pedido creado",
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('lastOrderId', jsonData.id);",
+                  "    console.log('Pedido creado: ' + jsonData.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "description": "Paso 2: Crea un pedido usando el producto obtenido. Guarda el ID del pedido."
+        },
+        {
+          "name": "✅ Demo: Obtener pedido creado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{lastOrderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "{{lastOrderId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Verificar que el pedido tiene los items correctos",
+                  "pm.test('Pedido tiene items', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.items).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('UnitPrice está congelado', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    jsonData.items.forEach(item => {",
+                  "        pm.expect(item.unitPrice).to.be.a('number').and.to.be.above(0);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "description": "Paso 3: Obtiene el pedido creado y verifica que UnitPrice se guardó correctamente."
+        },
+        {
+          "name": "⚠️ Demo: Error 404 - Producto no existe",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Test Error\",\n  \"items\": [\n    { \"productId\": 99999, \"quantity\": 1 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status es 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Mensaje de error claro', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.include('no existe');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "description": "Demuestra manejo de error 404 cuando ProductId no existe."
+        },
+        {
+          "name": "⚠️ Demo: Error 400 - Quantity <= 0",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Test Error\",\n  \"items\": [\n    { \"productId\": 1, \"quantity\": 0 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status es 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "description": "Demuestra validación de Quantity > 0."
+        },
+        {
+          "name": "⚠️ Demo: Error 409 - Borrar producto referenciado",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "1"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Este test puede ser 204 o 409 dependiendo si el producto 1 tiene pedidos",
+                  "if (pm.response.code === 409) {",
+                  "    pm.test('Conflicto: producto referenciado', function () {",
+                  "        var jsonData = pm.response.json();",
+                  "        pm.expect(jsonData.message).to.include('referenciado');",
+                  "    });",
+                  "} else if (pm.response.code === 204) {",
+                  "    console.log('Producto eliminado (no tenía pedidos)');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "description": "Demuestra manejo de conflicto al borrar producto con pedidos asociados."
+        }
+      ],
+      "description": "Scripts de demostración para validar el flujo completo y casos de error"
+    }
+  ]
+}

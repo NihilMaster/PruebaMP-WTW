@@ -5,6 +5,8 @@ VisualStudioVersion = 17.14.36930.0 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "API", "API\API.csproj", "{517DEEEB-EDFF-4B4F-8FBF-CFBB895D466C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client", "Client\Client.csproj", "{6A28DE13-FF35-481F-9452-203B22B3F304}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{517DEEEB-EDFF-4B4F-8FBF-CFBB895D466C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{517DEEEB-EDFF-4B4F-8FBF-CFBB895D466C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{517DEEEB-EDFF-4B4F-8FBF-CFBB895D466C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6A28DE13-FF35-481F-9452-203B22B3F304}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6A28DE13-FF35-481F-9452-203B22B3F304}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6A28DE13-FF35-481F-9452-203B22B3F304}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6A28DE13-FF35-481F-9452-203B22B3F304}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
